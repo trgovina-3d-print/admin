@@ -1,0 +1,30 @@
+---
+import Osnova from '../layouts/Osnova.astro';
+import nastavitve from '../data/nastavitve.json';
+---
+<Osnova naslov="Hvala za naročilo">
+  <div class="okvir vsebina" style="text-align:center;margin-inline:auto">
+    <div style="font-size:3.5rem">🎉</div>
+    <h1 id="naslov">Hvala za naročilo!</h1>
+    <p class="utisano" id="besedilo">Prejeli smo tvoje naročilo.</p>
+    <p class="utisano">{nastavitve.dobavni_rok} Za vprašanja nam piši na <a href={`mailto:${nastavitve.email}`}>{nastavitve.email}</a>.</p>
+    <a class="gumb" href="/izdelki" style="margin-top:1rem">Nazaj v trgovino</a>
+  </div>
+</Osnova>
+<script>
+  import { izprazni } from '../scripts/kosarica';
+  const q = new URLSearchParams(location.search);
+  const st = q.get('st');
+  const nacin = q.get('nacin');
+  const b = document.getElementById('besedilo')!;
+  const n = document.getElementById('naslov')!;
+  if (nacin === 'kartica') {
+    izprazni();
+    b.textContent = `Plačilo je uspelo${st ? ', številka naročila je ' + st : ''}. Potrdilo o plačilu smo ti poslali na e-pošto.`;
+  } else if (nacin === 'povzetje') {
+    b.textContent = `Številka naročila je ${st ?? ''}. Plačaš ob prevzemu paketa. Kmalu se ti oglasimo s potrditvijo.`;
+  } else if (nacin === 'povprasevanje') {
+    n.textContent = 'Hvala za povpraševanje!';
+    b.textContent = 'Tvojo idejo bomo pregledali in ti v 1–2 delovnih dneh poslali ponudbo na e-pošto.';
+  }
+</script>

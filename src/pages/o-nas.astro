@@ -1,0 +1,24 @@
+---
+import Osnova from '../layouts/Osnova.astro';
+import domov from '../data/domov.json';
+import nastavitve from '../data/nastavitve.json';
+---
+<Osnova naslov="O nas in kontakt">
+  <div class="okvir kosarica-mreza" style="padding-top:3rem">
+    <div class="vsebina" style="padding:0">
+      <h1>O nas</h1>
+      <p style="font-size:1.1rem">{domov.o_nas}</p>
+      <a class="gumb" href="/po-meri" style="margin-top:1rem">Naroči izdelek po meri</a>
+    </div>
+    <aside class="plosca">
+      <h3>Kontakt</h3>
+      <dl class="lastnosti" style="margin:0">
+        <dt>E-pošta</dt><dd><a href={`mailto:${nastavitve.email}`}>{nastavitve.email}</a></dd>
+        <dt>Telefon</dt><dd>{nastavitve.telefon}</dd>
+        <dt>Lokacija</dt><dd>{nastavitve.naslov}</dd>
+        {nastavitve.instagram && <><dt>Instagram</dt><dd><a href={nastavitve.instagram}>Instagram</a></dd></>}
+        {nastavitve.facebook && <><dt>Facebook</dt><dd><a href={nastavitve.facebook}>Facebook</a></dd></>}
+      </dl>
+    </aside>
+  </div>
+</Osnova>

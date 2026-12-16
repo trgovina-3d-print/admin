@@ -1,0 +1,68 @@
+---
+import Osnova from '../../layouts/Osnova.astro';
+import { vsiIzdelki, evro } from '../../data/izdelki';
+import nastavitve from '../../data/nastavitve.json';
+export function getStaticPaths() {
+  return vsiIzdelki().map((izdelek) => ({ params: { slug: izdelek.slug }, props: { izdelek } }));
+}
+const { izdelek } = Astro.props;
+const { Content } = izdelek;
+const podatki = JSON.stringify({ slug: izdelek.slug, naslov: izdelek.naslov, cena: izdelek.cena, slika: izdelek.slika });
+---
+<Osnova naslov={izdelek.naslov} opis={izdelek.kratek_opis}>
+  <div class="okvir izdelek">
+    <div class="izdelek-slika"><img src={izdelek.slika} alt={izdelek.naslov} /></div>
+    <div>
+      <div class="drobtine"><a href="/izdelki">Izdelki</a> / {izdelek.kategorija}</div>
+      <h1 style="font-size:clamp(1.9rem,4vw,2.8rem)">{izdelek.naslov}</h1>
+      <div class="izdelek-cena">{evro(izdelek.cena)}</div>
+      <p class="utisano" style="font-size:1.05rem">{izdelek.kratek_opis}</p>
+
+      <form id="nakup" data-izdelek={podatki}>
+        {izdelek.barve.length > 0 && (
+          <>
+            <strong>Barva</strong>
+            <div class="barve">
+              {izdelek.barve.map((b, i) => (
+                <label class="barva"><input type="radio" name="barva" value={b} checked={i === 0} />{b}</label>
+              ))}
+            </div>
+          </>
+        )}
+        <div class="nakup-vrstica">
+          <div class="kolicina">
+            <button type="button" data-korak="-1" aria-label="Manj">−</button>
+            <input type="number" name="kolicina" value="1" min="1" max="99" aria-label="Količina" />
+            <button type="button" data-korak="1" aria-label="Več">+</button>
+          </div>
+          <button class="gumb" type="submit" style="flex:1">Dodaj v košarico</button>
+        </div>
+      </form>
+
+      <dl class="lastnosti">
+        {izdelek.material && <><dt>Material</dt><dd>{izdelek.material}</dd></>}
+        {izdelek.mere && <><dt>Mere</dt><dd>{izdelek.mere}</dd></>}
+        <dt>Dobava</dt><dd>{nastavitve.dobavni_rok}</dd>
+      </dl>
+      <div class="opis"><Content /></div>
+      <div class="opomba">Želiš drugo velikost ali barvo, ki je ni na seznamu? <a href={`/po-meri?izdelek=${encodeURIComponent(izdelek.naslov)}`}>Pošlji povpraševanje po meri.</a></div>
+    </div>
+  </div>
+</Osnova>
+<script>
+  import { dodaj, obvesti } from '../../scripts/kosarica';
+  const obrazec = document.getElementById('nakup') as HTMLFormElement;
+  const vnos = obrazec.querySelector<HTMLInputElement>('[name=kolicina]')!;
+  obrazec.querySelectorAll<HTMLButtonElement>('[data-korak]').forEach((b) =>
+    b.addEventListener('click', () => {
+      vnos.value = String(Math.max(1, Math.min(99, (parseInt(vnos.value) || 1) + Number(b.dataset.korak))));
+    })
+  );
+  obrazec.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const p = JSON.parse(obrazec.dataset.izdelek!);
+    const barva = (obrazec.querySelector<HTMLInputElement>('[name=barva]:checked')?.value) ?? '';
+    dodaj({ ...p, barva, kolicina: Math.max(1, parseInt(vnos.value) || 1) });
+    obvesti('Dodano v košarico ✓');
+  });
+</script>

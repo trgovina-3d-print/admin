@@ -1,0 +1,80 @@
+# Nastavitve urejevalnika vsebine (Sveltia CMS), dostopnega na /admin
+backend:
+  name: github
+  repo: UPORABNIK/trgovina-3d # <- zamenjaj z imenom svojega GitHub repozitorija
+  branch: main
+
+media_folder: public/slike
+public_folder: /slike
+
+collections:
+  - name: izdelki
+    label: Izdelki
+    label_singular: Izdelek
+    folder: src/content/izdelki
+    create: true
+    slug: "{{slug}}"
+    summary: "{{naslov}} · {{cena}} €"
+    sortable_fields: [vrstni_red, naslov, cena]
+    fields:
+      - { name: naslov, label: Ime izdelka, widget: string }
+      - { name: cena, label: Cena (EUR), widget: number, value_type: float, min: 0, step: 0.1 }
+      - { name: slika, label: Slika, widget: image }
+      - name: kategorija
+        label: Kategorija
+        widget: select
+        options: [Dom, Pisarna, Darila, Igrače, Kuhinja, Ostalo]
+      - { name: kratek_opis, label: Kratek opis, widget: string, hint: "Ena poved, prikazana na kartici izdelka." }
+      - { name: barve, label: Barve na izbiro, widget: list, required: false, hint: "Vsaka barva v svojo vrstico. Prazno = brez izbire barve." }
+      - { name: material, label: Material, widget: select, options: [PLA, PETG, TPU, ABS, ASA, Resin], required: false }
+      - { name: mere, label: Mere, widget: string, required: false }
+      - { name: izpostavljen, label: Prikaži na domači strani, widget: boolean, default: false }
+      - { name: aktiven, label: Viden v trgovini, widget: boolean, default: true }
+      - { name: vrstni_red, label: Vrstni red, widget: number, value_type: int, default: 10, hint: "Manjša številka = višje na seznamu." }
+      - { name: body, label: Podroben opis, widget: markdown }
+
+  - name: vsebina
+    label: Vsebina strani
+    files:
+      - name: domov
+        label: Domača stran in O nas
+        file: src/data/domov.json
+        fields:
+          - { name: naslov, label: Glavni naslov, widget: string }
+          - { name: podnaslov, label: Podnaslov, widget: text }
+          - { name: gumb_katalog, label: Besedilo gumba za katalog, widget: string }
+          - { name: gumb_po_meri, label: Besedilo gumba za naročilo po meri, widget: string }
+          - name: prednosti
+            label: Prednosti
+            widget: list
+            fields:
+              - { name: naslov, label: Naslov, widget: string }
+              - { name: opis, label: Opis, widget: text }
+          - { name: o_nas, label: Besedilo O nas, widget: text }
+      - name: nastavitve
+        label: Nastavitve trgovine
+        file: src/data/nastavitve.json
+        fields:
+          - { name: ime_trgovine, label: Ime trgovine, widget: string }
+          - { name: slogan, label: Slogan, widget: string }
+          - { name: email, label: E-pošta, widget: string }
+          - { name: telefon, label: Telefon, widget: string }
+          - { name: naslov, label: Lokacija, widget: string }
+          - { name: postnina, label: Poštnina (EUR), widget: number, value_type: float, step: 0.1 }
+          - { name: brezplacna_postnina_nad, label: Brezplačna poštnina nad (EUR), widget: number, value_type: float, hint: "0 = nikoli brezplačna." }
+          - { name: doplacilo_povzetje, label: Doplačilo za povzetje (EUR), widget: number, value_type: float, step: 0.1 }
+          - { name: dobavni_rok, label: Besedilo o dobavnem roku, widget: string }
+          - { name: instagram, label: Instagram povezava, widget: string, required: false }
+          - { name: facebook, label: Facebook povezava, widget: string, required: false }
+      - name: pogoji
+        label: Pogoji poslovanja
+        file: src/content/strani/pogoji.md
+        fields:
+          - { name: naslov, label: Naslov, widget: string }
+          - { name: body, label: Besedilo, widget: markdown }
+      - name: zasebnost
+        label: Varstvo osebnih podatkov
+        file: src/content/strani/zasebnost.md
+        fields:
+          - { name: naslov, label: Naslov, widget: string }
+          - { name: body, label: Besedilo, widget: markdown }

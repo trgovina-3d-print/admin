@@ -1,0 +1,189 @@
+---
+import Osnova from '../layouts/Osnova.astro';
+import nastavitve from '../data/nastavitve.json';
+const cenik = JSON.stringify({
+  postnina: nastavitve.postnina,
+  prag: nastavitve.brezplacna_postnina_nad,
+  povzetje: nastavitve.doplacilo_povzetje,
+});
+---
+<Osnova naslov="Košarica">
+  <div class="okvir" style="padding-top:3rem">
+    <h1>Košarica</h1>
+  </div>
+  <div class="okvir prazno skrito" id="prazno">
+    <h2>Tvoja košarica je prazna</h2>
+    <p class="utisano">Poglej katalog in izberi kaj lepega.</p>
+    <a class="gumb" href="/izdelki">Na izdelke</a>
+  </div>
+
+  <form class="okvir kosarica-mreza skrito" id="blagajna" name="narocilo" method="POST" data-netlify="true" netlify-honeypot="bot-polje" data-cenik={cenik}>
+    <input type="hidden" name="form-name" value="narocilo" />
+    <input type="hidden" name="st_narocila" />
+    <input type="hidden" name="postavke" />
+    <input type="hidden" name="skupaj" />
+    <p class="skrito"><label>Ne izpolnjuj: <input name="bot-polje" /></label></p>
+
+    <div style="display:grid;gap:1.5rem">
+      <div class="plosca">
+        <h3>Izdelki</h3>
+        <div id="postavke"></div>
+      </div>
+
+      <div class="plosca obrazec">
+        <h3 style="margin:0">Podatki za dostavo</h3>
+        <div class="obrazec-vrsta">
+          <label class="polje">Ime in priimek<input name="ime" required autocomplete="name" /></label>
+          <label class="polje">Telefon<input name="telefon" type="tel" required autocomplete="tel" /></label>
+        </div>
+        <label class="polje">E-pošta<input name="email" type="email" required autocomplete="email" /></label>
+        <label class="polje">Ulica in hišna številka<input name="naslov" required autocomplete="street-address" /></label>
+        <div class="obrazec-vrsta">
+          <label class="polje">Poštna številka<input name="posta" required inputmode="numeric" autocomplete="postal-code" /></label>
+          <label class="polje">Kraj<input name="kraj" required autocomplete="address-level2" /></label>
+        </div>
+        <label class="polje">Opomba (npr. napis na obesku) <span class="namig">neobvezno</span><textarea name="opomba" style="min-height:80px"></textarea></label>
+      </div>
+    </div>
+
+    <aside class="plosca" style="position:sticky;top:90px">
+      <h3>Način plačila</h3>
+      <div class="placila">
+        <label class="placilo"><input type="radio" name="placilo" value="kartica" checked /><span><strong>Kartica ali PayPal</strong><small>Varno plačilo prek Stripe (tudi Apple Pay in Google Pay)</small></span></label>
+        <label class="placilo"><input type="radio" name="placilo" value="povzetje" /><span><strong>Po povzetju</strong><small>Plačaš ob prevzemu paketa (+{nastavitve.doplacilo_povzetje.toFixed(2).replace('.', ',')} €)</small></span></label>
+      </div>
+      <div style="margin:1.5rem 0 1rem">
+        <div class="povzetek-vrstica"><span>Izdelki</span><span id="vmesna">0 €</span></div>
+        <div class="povzetek-vrstica"><span>Poštnina</span><span id="postnina">0 €</span></div>
+        <div class="povzetek-vrstica" id="vrstica-povzetje" hidden><span>Doplačilo za povzetje</span><span id="doplacilo">0 €</span></div>
+        <div class="povzetek-vrstica povzetek-skupaj"><span>Skupaj</span><span id="skupaj">0 €</span></div>
+        <p class="namig" id="namig-postnina"></p>
+      </div>
+      <label class="potrditev"><input type="checkbox" required /> <span>Strinjam se s <a href="/pogoji" target="_blank">pogoji poslovanja</a> in <a href="/zasebnost" target="_blank">varstvom osebnih podatkov</a>.</span></label>
+      <p class="napaka" id="napaka" hidden></p>
+      <button class="gumb gumb-poln" type="submit" id="oddaj" style="margin-top:1rem">Oddaj naročilo</button>
+    </aside>
+  </form>
+</Osnova>
+
+<script>
+  import { preberi, nastaviKolicino, izprazni, evro } from '../scripts/kosarica';
+
+  const obrazec = document.getElementById('blagajna') as HTMLFormElement;
+  const cenik = JSON.parse(obrazec.dataset.cenik!);
+  const $ = (id: string) => document.getElementById(id)!;
+
+  function izracun() {
+    const postavke = preberi();
+    const vmesna = postavke.reduce((s, p) => s + p.cena * p.kolicina, 0);
+    const postnina = vmesna >= cenik.prag && cenik.prag > 0 ? 0 : cenik.postnina;
+    const povzetje = (obrazec.querySelector<HTMLInputElement>('[name=placilo]:checked')?.value === 'povzetje') ? cenik.povzetje : 0;
+    return { postavke, vmesna, postnina, povzetje, skupaj: vmesna + postnina + povzetje };
+  }
+
+  function izrisi() {
+    const r = izracun();
+    $('prazno').classList.toggle('skrito', r.postavke.length > 0);
+    obrazec.classList.toggle('skrito', r.postavke.length === 0);
+    $('postavke').innerHTML = r.postavke
+      .map(
+        (p, i) => `
+      <div class="postavka">
+        <img src="${p.slika}" alt="" />
+        <div>
+          <a class="postavka-naslov" href="/izdelki/${p.slug}"></a>
+          <div class="utisano" style="font-size:.9rem">${p.barva ? 'Barva: <span data-barva></span> · ' : ''}${evro(p.cena)}</div>
+          <div style="display:flex;gap:1rem;align-items:center;margin-top:.4rem">
+            <div class="kolicina" style="transform:scale(.85);transform-origin:left">
+              <button type="button" data-i="${i}" data-k="-1">−</button>
+              <input type="number" value="${p.kolicina}" readonly aria-label="Količina" />
+              <button type="button" data-i="${i}" data-k="1">+</button>
+            </div>
+            <button type="button" class="odstrani" data-i="${i}" data-k="-999">Odstrani</button>
+          </div>
+        </div>
+        <strong>${evro(p.cena * p.kolicina)}</strong>
+      </div>`
+      )
+      .join('');
+    // Besedila vstavimo varno (brez HTML).
+    $('postavke').querySelectorAll('.postavka').forEach((el, i) => {
+      el.querySelector('.postavka-naslov')!.textContent = r.postavke[i].naslov;
+      const b = el.querySelector('[data-barva]');
+      if (b) b.textContent = r.postavke[i].barva;
+    });
+    $('vmesna').textContent = evro(r.vmesna);
+    $('postnina').textContent = r.postnina === 0 ? 'Brezplačno' : evro(r.postnina);
+    $('doplacilo').textContent = evro(r.povzetje);
+    ($('vrstica-povzetje') as HTMLElement).hidden = r.povzetje === 0;
+    $('skupaj').textContent = evro(r.skupaj);
+    $('namig-postnina').textContent =
+      cenik.prag > 0 && r.postnina > 0 ? `Še ${evro(cenik.prag - r.vmesna)} do brezplačne poštnine.` : '';
+    $('oddaj').textContent = r.povzetje ? 'Oddaj naročilo' : 'Na plačilo →';
+  }
+
+  $('postavke').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-i]');
+    if (!b) return;
+    const i = Number(b.dataset.i);
+    const p = preberi()[i];
+    if (p) nastaviKolicino(i, p.kolicina + Number(b.dataset.k));
+    izrisi();
+  });
+  obrazec.querySelectorAll('[name=placilo]').forEach((r) => r.addEventListener('change', izrisi));
+
+  obrazec.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const gumb = $('oddaj') as HTMLButtonElement;
+    const napaka = $('napaka');
+    napaka.hidden = true;
+    gumb.disabled = true;
+    const r = izracun();
+    const st = 'N' + Date.now().toString(36).toUpperCase();
+    const placilo = obrazec.placilo.value as string;
+    (obrazec.elements.namedItem('st_narocila') as HTMLInputElement).value = st;
+    (obrazec.elements.namedItem('postavke') as HTMLInputElement).value = r.postavke
+      .map((p) => `${p.kolicina}× ${p.naslov}${p.barva ? ' (' + p.barva + ')' : ''} = ${evro(p.cena * p.kolicina)}`)
+      .join('\n');
+    (obrazec.elements.namedItem('skupaj') as HTMLInputElement).value =
+      `${evro(r.skupaj)} (poštnina ${evro(r.postnina)}${r.povzetje ? ', povzetje ' + evro(r.povzetje) : ''})`;
+
+    const lokalno = ['localhost', '127.0.0.1'].includes(location.hostname);
+    try {
+      // 1) Naročilo zabeležimo v Netlify Forms (prejmeš ga po e-pošti).
+      if (!lokalno) {
+        const odg = await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(new FormData(obrazec) as any).toString(),
+        });
+        if (!odg.ok) throw new Error('Naročila ni bilo mogoče oddati.');
+      }
+      // 2a) Po povzetju: končano.
+      if (placilo === 'povzetje') {
+        izprazni();
+        location.href = `/hvala?nacin=povzetje&st=${st}`;
+        return;
+      }
+      // 2b) Kartica / PayPal: preusmeritev na Stripe.
+      const odg = await fetch('/.netlify/functions/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          st_narocila: st,
+          email: obrazec.email.value,
+          postavke: r.postavke.map((p) => ({ slug: p.slug, barva: p.barva, kolicina: p.kolicina })),
+        }),
+      });
+      const podatki = await odg.json().catch(() => ({}));
+      if (!odg.ok || !podatki.url) throw new Error(podatki.napaka || 'Spletno plačilo trenutno ni na voljo. Izberi plačilo po povzetju ali poskusi znova.');
+      location.href = podatki.url;
+    } catch (err: any) {
+      napaka.textContent = err.message || 'Prišlo je do napake.';
+      napaka.hidden = false;
+      gumb.disabled = false;
+    }
+  });
+
+  izrisi();
+</script>

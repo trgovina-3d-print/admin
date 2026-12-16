@@ -1,0 +1,77 @@
+---
+import '../styles/global.css';
+import nastavitve from '../data/nastavitve.json';
+interface Props { naslov?: string; opis?: string }
+const { naslov, opis = nastavitve.slogan } = Astro.props;
+const polnNaslov = naslov ? `${naslov} | ${nastavitve.ime_trgovine}` : nastavitve.ime_trgovine;
+const pot = Astro.url.pathname;
+const povezave = [
+  { href: '/izdelki', ime: 'Izdelki' },
+  { href: '/po-meri', ime: 'Po meri' },
+  { href: '/o-nas', ime: 'O nas' },
+];
+const leto = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="sl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{polnNaslov}</title>
+    <meta name="description" content={opis} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <header class="glava">
+      <div class="okvir glava-vrstica">
+        <a href="/" class="logotip"><span class="logotip-znak">◆</span>{nastavitve.ime_trgovine}</a>
+        <nav class="meni" id="meni">
+          {povezave.map((p) => <a href={p.href} class={pot.startsWith(p.href) ? 'aktivna' : ''}>{p.ime}</a>)}
+        </nav>
+        <div class="glava-desno">
+          <a href="/kosarica" class="kosarica-gumb" aria-label="Košarica">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>
+            <span class="kosarica-stevec" data-stevec hidden>0</span>
+          </a>
+          <button class="meni-gumb" aria-label="Meni" onclick="document.getElementById('meni').classList.toggle('odprt')">☰</button>
+        </div>
+      </div>
+    </header>
+    <main><slot /></main>
+    <footer class="noga">
+      <div class="okvir noga-mreza">
+        <div>
+          <div class="logotip"><span class="logotip-znak">◆</span>{nastavitve.ime_trgovine}</div>
+          <p class="utisano">{nastavitve.slogan}</p>
+        </div>
+        <div>
+          <h4>Trgovina</h4>
+          <a href="/izdelki">Vsi izdelki</a>
+          <a href="/po-meri">Naročilo po meri</a>
+          <a href="/kosarica">Košarica</a>
+        </div>
+        <div>
+          <h4>Informacije</h4>
+          <a href="/o-nas">O nas in kontakt</a>
+          <a href="/pogoji">Pogoji poslovanja</a>
+          <a href="/zasebnost">Varstvo osebnih podatkov</a>
+        </div>
+        <div>
+          <h4>Kontakt</h4>
+          <a href={`mailto:${nastavitve.email}`}>{nastavitve.email}</a>
+          <span class="utisano">{nastavitve.telefon}</span>
+          <span class="utisano">{nastavitve.naslov}</span>
+        </div>
+      </div>
+      <div class="okvir noga-spodaj utisano">© {leto} {nastavitve.ime_trgovine}. Vse cene so v EUR.</div>
+    </footer>
+    <div class="obvestilo" id="obvestilo" role="status"></div>
+    <script>
+      import { posodobiStevec } from '../scripts/kosarica';
+      posodobiStevec();
+    </script>
+  </body>
+</html>

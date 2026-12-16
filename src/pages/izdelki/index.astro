@@ -1,0 +1,34 @@
+---
+import Osnova from '../../layouts/Osnova.astro';
+import KarticaIzdelka from '../../components/KarticaIzdelka.astro';
+import { vsiIzdelki, kategorije } from '../../data/izdelki';
+const izdelki = vsiIzdelki();
+const kat = kategorije();
+---
+<Osnova naslov="Izdelki" opis="Katalog 3D tiskanih izdelkov.">
+  <section class="sekcija" style="padding-top:3rem">
+    <div class="okvir">
+      <h1>Izdelki</h1>
+      <p class="utisano" style="margin-bottom:2rem">Vsak izdelek natisnemo po naročilu v izbrani barvi.</p>
+      <div class="filtri">
+        <button class="filter aktiven" data-filter="">Vse</button>
+        {kat.map((k) => <button class="filter" data-filter={k}>{k}</button>)}
+      </div>
+      <div class="mreza-izdelkov">
+        {izdelki.map((i) => <KarticaIzdelka izdelek={i} />)}
+      </div>
+    </div>
+  </section>
+</Osnova>
+<script>
+  const gumbi = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  gumbi.forEach((g) =>
+    g.addEventListener('click', () => {
+      gumbi.forEach((x) => x.classList.toggle('aktiven', x === g));
+      const f = g.dataset.filter;
+      document.querySelectorAll<HTMLElement>('.kartica').forEach((k) => {
+        k.style.display = !f || k.dataset.kategorija === f ? '' : 'none';
+      });
+    })
+  );
+</script>

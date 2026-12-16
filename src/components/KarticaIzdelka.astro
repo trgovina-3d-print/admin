@@ -1,0 +1,14 @@
+---
+import { evro, type Izdelek } from '../data/izdelki';
+interface Props { izdelek: Izdelek }
+const { izdelek } = Astro.props;
+---
+<a class="kartica" href={`/izdelki/${izdelek.slug}`} data-kategorija={izdelek.kategorija}>
+  <div class="kartica-slika"><img src={izdelek.slika} alt={izdelek.naslov} loading="lazy" /></div>
+  <div class="kartica-telo">
+    <span class="kartica-kategorija">{izdelek.kategorija}</span>
+    <h3>{izdelek.naslov}</h3>
+    <span class="utisano" style="font-size:.92rem">{izdelek.kratek_opis}</span>
+    <span class="kartica-cena">{evro(izdelek.cena)}</span>
+  </div>
+</a>

@@ -1,0 +1,17 @@
+---
+import Osnova from '../layouts/Osnova.astro';
+export function getStaticPaths() {
+  const strani = import.meta.glob('../content/strani/*.md', { eager: true }) as Record<string, any>;
+  return Object.entries(strani).map(([pot, m]) => ({
+    params: { stran: pot.split('/').pop()!.replace(/\.md$/, '') },
+    props: { naslov: m.frontmatter.naslov, Content: m.Content },
+  }));
+}
+const { naslov, Content } = Astro.props;
+---
+<Osnova naslov={naslov}>
+  <article class="okvir vsebina">
+    <h1>{naslov}</h1>
+    <Content />
+  </article>
+</Osnova>

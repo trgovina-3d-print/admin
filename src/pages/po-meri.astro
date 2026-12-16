@@ -1,0 +1,101 @@
+---
+import Osnova from '../layouts/Osnova.astro';
+---
+<Osnova naslov="Naročilo po meri" opis="Pošlji 3D datoteko ali idejo in prejmi ponudbo.">
+  <section class="sekcija" style="padding-top:3rem">
+    <div class="okvir kosarica-mreza" style="padding:0">
+      <div>
+        <span class="znacka">Izdelek po meri</span>
+        <h1 style="font-size:clamp(2rem,4vw,3rem)">Opiši svojo idejo, mi jo natisnemo</h1>
+        <p class="utisano" style="font-size:1.05rem">Imaš 3D model, skico ali le fotografijo predmeta, ki ga potrebuješ? Izpolni obrazec in ti v 1–2 delovnih dneh pošljemo ponudbo s ceno in rokom izdelave. Povpraševanje je brezplačno in neobvezujoče.</p>
+
+        <form class="plosca obrazec" id="po-meri" name="po-meri" method="POST" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-polje" action="/hvala?nacin=povprasevanje">
+          <input type="hidden" name="form-name" value="po-meri" />
+          <p class="skrito"><label>Ne izpolnjuj: <input name="bot-polje" /></label></p>
+          <div class="obrazec-vrsta">
+            <label class="polje">Ime in priimek<input name="ime" required autocomplete="name" /></label>
+            <label class="polje">E-pošta<input name="email" type="email" required autocomplete="email" /></label>
+          </div>
+          <div class="obrazec-vrsta">
+            <label class="polje">Telefon <span class="namig">neobvezno</span><input name="telefon" type="tel" autocomplete="tel" /></label>
+            <label class="polje">Količina<input name="kolicina" type="number" min="1" value="1" /></label>
+          </div>
+          <label class="polje">Kaj želiš izdelati?<textarea name="opis" required placeholder="Opiši predmet, približne mere, namen uporabe, želeno barvo in material ..."></textarea></label>
+          <div class="obrazec-vrsta">
+            <label class="polje">Barva <span class="namig">neobvezno</span><input name="barva" placeholder="npr. črna" /></label>
+            <label class="polje">Do kdaj ga potrebuješ? <span class="namig">neobvezno</span><input name="rok" type="date" /></label>
+          </div>
+          <label class="nalaganje" id="nalaganje">
+            <input type="file" name="datoteka" id="datoteka" accept=".stl,.3mf,.obj,.step,.stp,.jpg,.jpeg,.png,.webp,.heic,.pdf" />
+            <div style="font-size:2rem">⬆︎</div>
+            <strong id="ime-datoteke">Povleci datoteko sem ali klikni za izbiro</strong>
+            <div class="namig">3D model (STL, 3MF, OBJ, STEP), slika ali PDF skica, do 8 MB</div>
+          </label>
+          <label class="potrditev"><input type="checkbox" required /> <span>Strinjam se z obdelavo podatkov za pripravo ponudbe (<a href="/zasebnost" target="_blank">več</a>).</span></label>
+          <p class="napaka" id="napaka" hidden></p>
+          <button class="gumb" type="submit" id="oddaj">Pošlji povpraševanje</button>
+        </form>
+      </div>
+
+      <aside class="plosca" style="position:sticky;top:90px">
+        <h3>Kako poteka?</h3>
+        <ol style="padding-left:1.2rem;color:var(--utisano);display:grid;gap:.7rem">
+          <li><strong style="color:var(--besedilo)">Pošlješ idejo</strong> z datoteko ali opisom.</li>
+          <li><strong style="color:var(--besedilo)">Prejmeš ponudbo</strong> s ceno in rokom na e-pošto.</li>
+          <li><strong style="color:var(--besedilo)">Potrdiš in plačaš</strong> s kartico, PayPal ali po povzetju.</li>
+          <li><strong style="color:var(--besedilo)">Natisnemo in pošljemo</strong> izdelek na tvoj naslov.</li>
+        </ol>
+        <div class="opomba">Nimaš 3D modela? Ni težav. Pošlji fotografijo predmeta z merami ali skico in model pripravimo mi.</div>
+      </aside>
+    </div>
+  </section>
+</Osnova>
+<script>
+  const obrazec = document.getElementById('po-meri') as HTMLFormElement;
+  const vnos = document.getElementById('datoteka') as HTMLInputElement;
+  const okvir = document.getElementById('nalaganje')!;
+  const ime = document.getElementById('ime-datoteke')!;
+  const napaka = document.getElementById('napaka')!;
+  const MAKS = 8 * 1024 * 1024;
+
+  const izdelek = new URLSearchParams(location.search).get('izdelek');
+  if (izdelek) (obrazec.elements.namedItem('opis') as HTMLTextAreaElement).value = `Zanima me izdelek "${izdelek}" v drugi izvedbi: `;
+
+  const prikazi = () => {
+    const f = vnos.files?.[0];
+    ime.textContent = f ? `${f.name} (${(f.size / 1024 / 1024).toFixed(1)} MB)` : 'Povleci datoteko sem ali klikni za izbiro';
+  };
+  vnos.addEventListener('change', prikazi);
+  ['dragenter', 'dragover'].forEach((t) => okvir.addEventListener(t, (e) => { e.preventDefault(); okvir.classList.add('vlecenje'); }));
+  ['dragleave', 'drop'].forEach((t) => okvir.addEventListener(t, () => okvir.classList.remove('vlecenje')));
+  okvir.addEventListener('drop', (e) => {
+    e.preventDefault();
+    if (e.dataTransfer?.files.length) { vnos.files = e.dataTransfer.files; prikazi(); }
+  });
+
+  obrazec.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    napaka.hidden = true;
+    const f = vnos.files?.[0];
+    if (f && f.size > MAKS) {
+      napaka.textContent = 'Datoteka je prevelika (največ 8 MB). Pošlji manjšo ali nam jo pošlji po e-pošti.';
+      napaka.hidden = false;
+      return;
+    }
+    const gumb = document.getElementById('oddaj') as HTMLButtonElement;
+    gumb.disabled = true;
+    gumb.textContent = 'Pošiljam ...';
+    try {
+      if (!['localhost', '127.0.0.1'].includes(location.hostname)) {
+        const odg = await fetch('/', { method: 'POST', body: new FormData(obrazec) });
+        if (!odg.ok) throw new Error();
+      }
+      location.href = '/hvala?nacin=povprasevanje';
+    } catch {
+      napaka.textContent = 'Pošiljanje ni uspelo. Poskusi znova ali nam piši po e-pošti.';
+      napaka.hidden = false;
+      gumb.disabled = false;
+      gumb.textContent = 'Pošlji povpraševanje';
+    }
+  });
+</script>

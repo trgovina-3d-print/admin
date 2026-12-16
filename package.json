@@ -1,0 +1,14 @@
+{
+  "name": "trgovina-3d",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^7.5.2",
+    "stripe": "^23.3.0"
+  }
+}

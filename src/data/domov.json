@@ -1,0 +1,13 @@
+{
+  "naslov": "Unikatni 3D tiskani izdelki za dom in darila",
+  "podnaslov": "Vsak kos natisnemo posebej zate, v barvi po tvoji izbiri. Izberi iz kataloga ali nam opiši svojo idejo in jo spremenimo v resničnost.",
+  "gumb_katalog": "Poglej izdelke",
+  "gumb_po_meri": "Naroči po meri",
+  "prednosti": [
+    { "naslov": "Tiskano po naročilu", "opis": "Brez zalog in odpadkov. Tvoj izdelek nastane šele, ko ga naročiš." },
+    { "naslov": "Izbira barve", "opis": "Večino izdelkov lahko dobiš v barvi, ki se ujema s tvojim prostorom." },
+    { "naslov": "Izdelki po meri", "opis": "Pošlji nam 3D datoteko, skico ali fotografijo in pripravimo ponudbo." },
+    { "naslov": "Plačilo po želji", "opis": "Kartica, PayPal ali plačilo po povzetju ob prevzemu paketa." }
+  ],
+  "o_nas": "Smo majhna domača delavnica iz Slovenije. Na svojih 3D tiskalnikih izdelujemo uporabne in dekorativne predmete iz biorazgradljivega PLA in trpežnega PETG. Vsak izdelek pred pošiljanjem pregledamo in skrbno zapakiramo."
+}

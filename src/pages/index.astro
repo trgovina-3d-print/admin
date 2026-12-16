@@ -1,0 +1,64 @@
+---
+import Osnova from '../layouts/Osnova.astro';
+import KarticaIzdelka from '../components/KarticaIzdelka.astro';
+import { vsiIzdelki } from '../data/izdelki';
+import domov from '../data/domov.json';
+const vsi = vsiIzdelki();
+const izpostavljeni = (vsi.filter((i) => i.izpostavljen).length ? vsi.filter((i) => i.izpostavljen) : vsi).slice(0, 8);
+const slike = vsi.slice(0, 4).map((i) => i.slika);
+---
+<Osnova>
+  <section class="uvod">
+    <div class="okvir uvod-mreza">
+      <div>
+        <span class="znacka">Ročno natisnjeno v Sloveniji</span>
+        <h1>{domov.naslov}</h1>
+        <p class="vodilo">{domov.podnaslov}</p>
+        <div class="uvod-gumbi">
+          <a class="gumb" href="/izdelki">{domov.gumb_katalog} →</a>
+          <a class="gumb gumb-obroba" href="/po-meri">{domov.gumb_po_meri}</a>
+        </div>
+      </div>
+      <div class="uvod-slike">
+        {slike.map((s) => <img src={s} alt="" />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="sekcija" style="padding-top:1rem">
+    <div class="okvir prednosti">
+      {domov.prednosti.map((p, i) => (
+        <div class="prednost">
+          <div class="prednost-ikona">{i + 1}</div>
+          <h3>{p.naslov}</h3>
+          <p>{p.opis}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="sekcija" style="padding-top:0">
+    <div class="okvir">
+      <div class="sekcija-glava">
+        <div>
+          <h2>Priljubljeni izdelki</h2>
+          <p class="utisano">Najpogosteje naročeni kosi iz naše delavnice.</p>
+        </div>
+        <a class="gumb gumb-obroba" href="/izdelki">Vsi izdelki</a>
+      </div>
+      <div class="mreza-izdelkov">
+        {izpostavljeni.map((i) => <KarticaIzdelka izdelek={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="sekcija" style="padding-top:0">
+    <div class="okvir trak">
+      <div>
+        <h2>Imaš svojo idejo?</h2>
+        <p>Pošlji nam 3D datoteko (STL, 3MF, OBJ), skico ali fotografijo. Pregledamo jo in ti v 1–2 dneh pošljemo ponudbo s ceno in rokom izdelave.</p>
+      </div>
+      <a class="gumb" href="/po-meri">Pošlji povpraševanje →</a>
+    </div>
+  </section>
+</Osnova>
