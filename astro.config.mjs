@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://admin-8ine.netlify.app',
+  site: 'https://trgovina3d-print.netlify.app',
   trailingSlash: 'ignore',
 });
