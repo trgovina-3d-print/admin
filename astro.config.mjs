@@ -1,6 +1,6 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://example.netlify.app',
+  site: 'https://admin-8ine.netlify.app',
   trailingSlash: 'ignore',
 });

@@ -24,8 +24,9 @@ Stran je zgrajena z **Astro** (hitra statična stran), gostuje brezplačno na **
 ### 2. Netlify (gostovanje)
 1. Na https://app.netlify.com se prijavi z GitHub računom.
 2. **Add new site → Import an existing project → GitHub** in izberi repozitorij. Nastavitve gradnje se preberejo same iz `netlify.toml`.
-3. Po objavi dobiš naslov, npr. `ime.netlify.app`. Lastno domeno (npr. `.si`) lahko dodaš pozneje v **Domain management**.
-4. **Obrazci:** v **Forms** omogoči zaznavanje obrazcev (Enable form detection) in ponovno objavi stran. Nato v **Forms → Form notifications** dodaj e-poštno obvestilo za obrazca `narocilo` in `po-meri`, da ti vsako naročilo in povpraševanje pride na e-pošto (datoteke iz povpraševanj so priložene kot povezava).
+3. **Pomembno:** novi projekti na Netlify so privzeto zasebni (kupci vidijo »This site is private«). Klikni **Make public** ali pojdi v **Project configuration → General → Visitor access → Project visibility** in izberi **Public**.
+4. Po objavi dobiš naslov, npr. `ime.netlify.app`. Lastno domeno (npr. `.si`) lahko dodaš pozneje v **Domain management**.
+5. **Obrazci:** v **Forms** omogoči zaznavanje obrazcev (Enable form detection) in ponovno objavi stran. Nato v **Forms → Form notifications** dodaj e-poštno obvestilo za obrazca `narocilo` in `po-meri`, da ti vsako naročilo in povpraševanje pride na e-pošto (datoteke iz povpraševanj so priložene kot povezava).
 
 ### 3. Stripe (kartica in PayPal)
 1. Ustvari račun na https://dashboard.stripe.com in izpolni podatke o dejavnosti (za izplačila potrebuješ registrirano dejavnost, npr. s.p.).
