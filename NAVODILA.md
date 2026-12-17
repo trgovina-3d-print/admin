@@ -19,7 +19,7 @@ Stran je zgrajena z **Astro** (hitra statična stran), gostuje brezplačno na **
 ### 1. GitHub
 1. Ustvari brezplačen račun na https://github.com.
 2. Ustvari nov repozitorij (npr. `trgovina-3d`, lahko zaseben) in vanj naloži vse datoteke iz te mape.
-3. V datoteki `public/admin/config.yml` zamenjaj `UPORABNIK/trgovina-3d` s svojim imenom in imenom repozitorija.
+3. Repozitorij je že nastavljen: `trgovina-3d-print/admin`.
 
 ### 2. Netlify (gostovanje)
 1. Na https://app.netlify.com se prijavi z GitHub računom.

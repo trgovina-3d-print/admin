@@ -1,7 +1,7 @@
 # Nastavitve urejevalnika vsebine (Sveltia CMS), dostopnega na /admin
 backend:
   name: github
-  repo: UPORABNIK/trgovina-3d # <- zamenjaj z imenom svojega GitHub repozitorija
+  repo: trgovina-3d-print/admin
   branch: main
 
 media_folder: public/slike
